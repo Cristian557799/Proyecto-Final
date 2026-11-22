@@ -16,7 +16,6 @@ class Usuario extends BaseDbModel{
      * Creamos un nuevo Usuario (Register / Create)
      */
     public function crear(string $nombre, string $email, string $password, string $telefono, string $rol = 'Cliente') : bool {
-        $passwordHash = password_hash($password, PASSWORD_BCRYPT);
 
         $sql = "INSERT INTO usuarios (nombre, email, password, telefono, rol)
                 VALUES (:nombre, :email, :password, :telefono, :rol)";
@@ -24,7 +23,7 @@ class Usuario extends BaseDbModel{
         return $stmt->execute([
             ':nombre' => $nombre,
             ':email' => $email,
-            ':password' => $passwordHash,
+            ':password' => $password,
             ':telefono' => $telefono,
             ':rol' => $rol
         ]);

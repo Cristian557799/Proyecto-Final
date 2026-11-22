@@ -44,9 +44,6 @@
                         <li class="nav-item">
                             <a class="nav-link" href="/reservas">Mis Reservas</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/reservar">Hacer Reserva</a>
-                        </li>
 
                     <?php endif; ?>
                 </ul>

@@ -1,3 +1,9 @@
+<?php
+$estaLogueado = isset($_SESSION['usuario']);
+$rolUsuario = $_SESSION['usuario']['rol'] ?? null;
+$esAdmin = $estaLogueado && $rolUsuario === 'admin';
+?>
+
 <!-- Contenido principal dinámico y moderno para SportBooking -->
 <div class="container py-5">
     
@@ -13,10 +19,11 @@
                 Encuentra las mejores instalaciones, gestiona tus horarios y disfruta del deporte sin complicaciones con SportBooking.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <!-- Nuevos botones diferentes a los del header -->
-                <a href="/tarifas" class="btn btn-primary btn-lg px-4 shadow-sm fw-semibold">
-                    <i class="bi bi-tag-fill me-2"></i> Tarifas y Horarios
-                </a>
+                <?php if (!$estaLogueado || $esAdmin): ?>
+                    <a href="/tarifas" class="btn btn-primary btn-lg px-4 shadow-sm fw-semibold">
+                        <i class="bi bi-tag-fill me-2"></i> Tarifas y Horarios
+                    </a>
+                <?php endif; ?>
                 <a href="/contacto" class="btn btn-outline-dark btn-lg px-4 shadow-sm fw-semibold">
                     <i class="bi bi-headset me-2"></i> Contacto y Ayuda
                 </a>
@@ -26,7 +33,7 @@
 
     <!-- Sección de Accesos y Funcionalidades en Tarjetas -->
     <div class="row g-4 mb-5">
-        <!-- Tarjeta 1 -->
+        <!-- Tarjeta 1 (Común para todos) -->
         <div class="col-md-4">
             <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
                 <div class="mb-3 text-primary bg-primary bg-opacity-10 d-inline-flex p-3 rounded-3">
@@ -40,33 +47,91 @@
             </div>
         </div>
 
-        <!-- Tarjeta 2 -->
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
-                <div class="mb-3 text-success bg-success bg-opacity-10 d-inline-flex p-3 rounded-3">
-                    <i class="bi bi-people-fill display-6"></i>
+        <?php if ($esAdmin): ?>
+            <!-- Tarjeta 2 (Solo Admin) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-success bg-success bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-people-fill display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Gestión de Personal</h3>
+                    <p class="text-muted small mb-3">Panel de control exclusivo para administradores enfocado en la coordinación del equipo de trabajo.</p>
+                    <a href="/trabajadores" class="text-success text-decoration-none fw-semibold small mt-auto">
+                        Gestionar trabajadores <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
-                <h3 class="h5 fw-bold text-dark">Gestión de Personal</h3>
-                <p class="text-muted small mb-3">Panel de control exclusivo para administradores enfocado en la coordinación del equipo de trabajo.</p>
-                <a href="/trabajadores" class="text-success text-decoration-none fw-semibold small mt-auto">
-                    Gestionar trabajadores <i class="bi bi-arrow-right ms-1"></i>
-                </a>
             </div>
-        </div>
 
-        <!-- Tarjeta 3 -->
-        <div class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
-                <div class="mb-3 text-warning bg-warning bg-opacity-10 d-inline-flex p-3 rounded-3">
-                    <i class="bi bi-truck display-6"></i>
+            <!-- Tarjeta 3 (Solo Admin) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-warning bg-warning bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-truck display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Proveedores y Material</h3>
+                    <p class="text-muted small mb-3">Control de proveedores asociados y mantenimiento del equipamiento deportivo de las instalaciones.</p>
+                    <a href="/proveedores" class="text-warning text-dark text-decoration-none fw-semibold small mt-auto">
+                        Ver proveedores <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
-                <h3 class="h5 fw-bold text-dark">Proveedores y Material</h3>
-                <p class="text-muted small mb-3">Control de proveedores asociados y mantenimiento del equipamiento deportivo de las instalaciones.</p>
-                <a href="/proveedores" class="text-warning text-dark text-decoration-none fw-semibold small mt-auto">
-                    Ver proveedores <i class="bi bi-arrow-right ms-1"></i>
-                </a>
             </div>
-        </div>
+        <?php elseif ($estaLogueado): ?>
+            <!-- Tarjeta 2 (Usuario logueado no admin) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-success bg-success bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-journal-check display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Mis Reservas</h3>
+                    <p class="text-muted small mb-3">Consulta tus próximas partidas, revisa tu historial o cancela una reserva si te surge un imprevisto.</p>
+                    <a href="/reservas" class="text-success text-decoration-none fw-semibold small mt-auto">
+                        Ver mis reservas <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tarjeta 3 (Usuario logueado no admin) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-warning bg-warning bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-headset display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Contacto y Ayuda</h3>
+                    <p class="text-muted small mb-3">¿Tienes alguna duda con una reserva o incidencia en las pistas? Escríbenos y te ayudamos.</p>
+                    <a href="/contacto" class="text-warning text-dark text-decoration-none fw-semibold small mt-auto">
+                        Ir a contacto <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        <?php else: ?>
+            <!-- Tarjeta 2 (Sin usuario logueado) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-success bg-success bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-tag-fill display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Tarifas y Horarios</h3>
+                    <p class="text-muted small mb-3">Consulta los precios por pista y las franjas horarias disponibles en nuestras instalaciones.</p>
+                    <a href="/tarifas" class="text-success text-decoration-none fw-semibold small mt-auto">
+                        Ver tarifas y horarios <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tarjeta 3 (Sin usuario logueado) -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white transition-hover">
+                    <div class="mb-3 text-warning bg-warning bg-opacity-10 d-inline-flex p-3 rounded-3">
+                        <i class="bi bi-headset display-6"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark">Contacto y Ayuda</h3>
+                    <p class="text-muted small mb-3">¿Tienes alguna duda con una reserva o incidencia en las pistas? Escríbenos y te ayudamos.</p>
+                    <a href="/contacto" class="text-warning text-dark text-decoration-none fw-semibold small mt-auto">
+                        Ir a contacto <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 
 </div>

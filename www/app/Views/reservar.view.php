@@ -8,7 +8,7 @@
         </span>
         <h1 class="display-5 fw-bold text-dark">Reserva tu Pista</h1>
         <p class="text-muted col-lg-7 mx-auto">
-            Selecciona el deporte, la fecha y el horario que mejor te convenga para asegurar tu instalación al instante.
+            Selecciona la fecha, la duración y el horario que mejor te convenga para asegurar tu instalación al instante.
         </p>
     </div>
 
@@ -18,47 +18,13 @@
                 
                 <form action="/reservar" method="POST">
                     
-                    <!-- 1. Selección de Deporte / Pista -->
-                    <div class="mb-4">
-                        <label class="form-label text-secondary small fw-semibold">1. Selecciona la Instalación Deportiva</label>
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <input type="radio" class="btn-check" name="pista" id="padel" value="padel" checked>
-                                <label class="btn btn-outline-light text-dark border w-100 p-3 text-start shadow-sm" for="padel">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <i class="bi bi-grid-3x3-gap text-primary fs-5"></i>
-                                        <span class="fw-bold">Pádel</span>
-                                    </div>
-                                    <small class="text-muted">12€ - 18€ / hora</small>
-                                </label>
-                            </div>
-                            <div class="col-md-4">
-                                <input type="radio" class="btn-check" name="pista" id="tenis" value="tenis">
-                                <label class="btn btn-outline-light text-dark border w-100 p-3 text-start shadow-sm" for="tenis">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <i class="bi bi-circle text-warning fs-5"></i>
-                                        <span class="fw-bold">Tenis</span>
-                                    </div>
-                                    <small class="text-muted">14€ - 20€ / hora</small>
-                                </label>
-                            </div>
-                            <div class="col-md-4">
-                                <input type="radio" class="btn-check" name="pista" id="futbol" value="futbol">
-                                <label class="btn btn-outline-light text-dark border w-100 p-3 text-start shadow-sm" for="futbol">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <i class="bi bi-dribbble text-success fs-5"></i>
-                                        <span class="fw-bold">Fútbol Sala</span>
-                                    </div>
-                                    <small class="text-muted">35€ - 45€ / hora</small>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- ID oculto de la pista seleccionada previamente -->
+                    <input type="hidden" name="pista" value="<?= htmlspecialchars((string)($pistaSeleccionada ?? 1)) ?>">
 
-                    <!-- 2. Fecha y Duración -->
+                    <!-- 1. Fecha y Duración -->
                     <div class="row mb-4">
                         <div class="col-md-6 mb-3 mb-md-0">
-                            <label for="fecha" class="form-label text-secondary small fw-semibold">2. Fecha de la Reserva</label>
+                            <label for="fecha" class="form-label text-secondary small fw-semibold">1. Fecha de la Reserva</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-0 text-muted"><i class="bi bi-calendar-event"></i></span>
                                 <input type="date" class="form-control bg-light border-0 py-2" id="fecha" name="fecha" required min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>">
@@ -74,9 +40,9 @@
                         </div>
                     </div>
 
-                    <!-- 3. Franja Horaria -->
+                    <!-- 2. Franja Horaria -->
                     <div class="mb-4">
-                        <label for="horario" class="form-label text-secondary small fw-semibold">3. Franja Horaria Disponible</label>
+                        <label for="horario" class="form-label text-secondary small fw-semibold">2. Franja Horaria Disponible</label>
                         <select class="form-select bg-light border-0 py-2" id="horario" name="horario" required>
                             <option value="" selected disabled>Elige una hora disponible...</option>
                             <optgroup label="Horario Valle (Mañanas)">
