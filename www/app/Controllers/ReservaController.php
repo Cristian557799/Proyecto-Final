@@ -7,8 +7,12 @@ use Com\Daw2\Core\BaseController;
 use Com\Daw2\Models\ReservaModel;
 
 class ReservaController extends BaseController {
+    
     /**
-     * Acción para poder mostrar la pantalla de Mis Reservas
+     * Método encargado de mostrar la página "Mis Reservas".
+     *
+     * Recupera las reservas asociadas al usuario actual y envía
+     * la información a la vista para mostrar su historial.
      */
     public function misReservas() {
         if(session_status() === PHP_SESSION_NONE) {
@@ -32,7 +36,13 @@ class ReservaController extends BaseController {
     }
 
     /**
-     * Acción para mostrar el formulario o procesar la reserva (POST)
+     * Método encargado de mostrar el formulario de reserva
+     * y procesar los datos enviados por el usuario.
+     *
+     * Si recibe una solicitud POST, procesa la reserva y la guarda
+     * en la base de datos.
+     *
+     * Si recibe una solicitud GET, muestra el formulario de reserva.
      */
     public function reservar() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -62,8 +72,37 @@ class ReservaController extends BaseController {
                 $pista_id = $mapPistas[strtolower($pistaInput)] ?? 1;
             }
 
-            $fecha = $_POST['fecha'] ?? date('Y-m-d'); 
-            $horario_id = isset($_POST['horario_id']) ? intval($_POST['horario_id']) : 1;
+            $fecha = $_POST['fecha'] ?? date('Y-m-d');
+
+            // Recogemos la hora seleccionada en el formulario
+            $horaSeleccionada = $_POST['horario'] ?? '';
+
+        // Buscamos su ID correspondiente en la tabla horarios
+        $horario_id = $reservaModel->getHorarioIdPorHora($horaSeleccionada);
+
+        // Comprobamos que el horario existe
+        if ($horario_id === null) {
+            $_SESSION['error_reserva'] = 'El horario seleccionado no existe. Por favor, selecciona otra hora.';
+
+            header('Location: /reservar?pista=' . urlencode((string)$pista_id));
+            exit;
+        }
+
+
+        // COMPROBACIÓN DE RESERVAS DEL USUARIO:
+            // Consultamos si el usuario ya tiene una reserva
+            // para la misma fecha y el mismo horario.
+            //
+            // Esta comprobación impide que un usuario reserve
+            // dos pistas diferentes en la misma franja horaria
+            // durante un mismo día.
+        if ($reservaModel->comprobarReservaUsuario($usuario_id, $horario_id, $fecha)) {
+
+            $_SESSION['error_reserva'] = 'Ya tienes una reserva para ese día y horario. Por favor, selecciona otra hora.';
+
+            header('Location: /reservar?pista=' . urlencode((string)$pista_id));
+            exit;
+        }
 
             // Precios asociados reales según el ID de la pista en tu base de datos
             $preciosPistas = [
@@ -108,6 +147,12 @@ class ReservaController extends BaseController {
         );
     }
 
+    /**
+     * Método encargado de cancelar una reserva existente.
+     *
+     * Recupera el identificador de la reserva y solicita al modelo
+     * que actualice su estado para marcarla como cancelada.
+     */
     public function cancelarReserva() {
         if(session_status() == PHP_SESSION_NONE) {
             session_start();
@@ -126,7 +171,11 @@ class ReservaController extends BaseController {
     }
 
     /**
-     * Eliminamos permanentemente una reserva de la base de datos
+     * Método encargado de eliminar permanentemente una reserva.
+     *
+     * Recupera el identificador de la reserva desde la URL
+     * y utiliza el modelo ReservaModel para eliminar el registro
+     * correspondiente de la base de datos.
      */
     public function eliminarReserva() {
         if(session_status() === PHP_SESSION_NONE) {

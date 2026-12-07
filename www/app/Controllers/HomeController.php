@@ -9,8 +9,13 @@ use Com\Daw2\Models\TrabajadorModel;
 use Com\Daw2\Models\ProveedorModel;
 
 class HomeController extends BaseController {
+
     /**
-     * Mostramos la página de Tarifas y Horarios de las instalaciones
+     * Método encargado de mostrar la página de tarifas y horarios
+     * de las instalaciones deportivas.
+     *
+     * Inicia la sesión si todavía no está activa y carga la vista
+     * correspondiente junto con el título de la página.
      */
     public function tarifas() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -28,7 +33,10 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Mostramos la página de contacto y ayuda
+     * Método encargado de mostrar la página de contacto y ayuda.
+     *
+     * Permite al usuario acceder a la información y al formulario
+     * de contacto de la plataforma.
      */
     public function contacto() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -46,7 +54,11 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Procesamos el envío del formulario de contacto
+     * Método encargado de procesar el envío del formulario de contacto.
+     *
+     * Recupera los datos introducidos por el usuario y, si el formulario
+     * se ha enviado mediante POST, redirige a la página de contacto
+     * indicando que el envío se ha realizado.
      */
     public function enviarContacto() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -66,7 +78,11 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Mostramos la página para poder realizar una reserva de pista
+     * Método encargado de mostrar la página para realizar
+     * una reserva de instalación deportiva.
+     *
+     * Carga el formulario de reserva junto con la cabecera
+     * y el pie de página de la aplicación.
      */
     public function reservar() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -84,7 +100,13 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Mostramos la página para poder ver o gestionar los diferentes trabajadores
+     * Método encargado de mostrar el listado de trabajadores.
+     *
+     * Esta sección está restringida a los usuarios que hayan iniciado
+     * sesión y tengan asignado el rol de administrador.
+     *
+     * Recupera los trabajadores almacenados en la base de datos
+     * y los envía a la vista para mostrarlos.
      */
     public function trabajadores() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -115,7 +137,12 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Mostramos el formulario para poder editar un trabajador existente
+     * Método encargado de mostrar el formulario de edición
+     * de un trabajador existente.
+     *
+     * Recupera el identificador del trabajador desde la URL
+     * y consulta sus datos en la base de datos para mostrarlos
+     * en el formulario.
      */
     public function editarTrabajador() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -147,7 +174,12 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Procesamos la actualización del trabajador en la base de datos
+     * Método encargado de procesar la actualización de los datos
+     * de un trabajador existente.
+     *
+     * Recupera los nuevos valores enviados desde el formulario
+     * y utiliza el modelo TrabajadorModel para actualizar
+     * el registro correspondiente en la base de datos.
      */
     public function actualizarTrabajador() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -174,7 +206,10 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Mostramos el formulario para poder añadir un nuevo trabajador
+     * Método encargado de mostrar el formulario para añadir
+     * un nuevo trabajador a la plataforma.
+     *
+     * Prepara los datos necesarios y carga la vista correspondiente.
      */
     public function nuevoTrabajador() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -193,7 +228,11 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Procesamos la inserción de un nuevo trabajador en la base de datos
+     * Método encargado de procesar la inserción de un nuevo trabajador.
+     *
+     * Recupera los datos enviados desde el formulario y utiliza
+     * el modelo TrabajadorModel para guardar el nuevo registro
+     * en la base de datos.
      */
     public function guardarTrabajador() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -219,7 +258,10 @@ class HomeController extends BaseController {
     }
 
     /**
-     * Eliminamos un trabajador de la base de datos
+     * Método encargado de eliminar un trabajador de la base de datos.
+     *
+     * Recupera su identificador desde la URL y, si es válido,
+     * solicita al modelo TrabajadorModel que elimine el registro.
      */
     public function eliminarTrabajador() {
         if(session_status() == PHP_SESSION_NONE) {
@@ -239,6 +281,15 @@ class HomeController extends BaseController {
         exit;
     }
 
+    /**
+     * Método encargado de mostrar el listado de proveedores.
+     *
+     * Esta sección está restringida a usuarios que hayan iniciado
+     * sesión y tengan asignado el rol de administrador.
+     *
+     * Recupera los proveedores almacenados en la base de datos
+     * y los envía a la vista para mostrarlos.
+     */
     public function proveedores() {
         if(session_status() == PHP_SESSION_NONE) {
             session_start();

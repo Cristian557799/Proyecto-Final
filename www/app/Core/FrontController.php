@@ -13,6 +13,12 @@ use Steampixel\Route;
 use Throwable;
 
 class FrontController {
+
+    // Método estático principal que configura y ejecuta
+    // el sistema de enrutamiento de la aplicación.
+    //
+    // Al ser estático, podemos llamarlo directamente desde la clase
+    // sin necesidad de crear previamente un objeto FrontController.
     public static function main(): void
     {
         try {
@@ -21,19 +27,44 @@ class FrontController {
             }
             $baseFolder = $_ENV['host.folder'];
 
-            // Asistente para rutas exclusivas de administradores
+            // Creamos una función anónima que permite registrar rutas
+            // que solamente pueden utilizar los usuarios administradores.
+            //
+            // Recibe tres parámetros:
+            // - $route: dirección URL que queremos proteger.
+            // - $callback: función que se ejecutará si el usuario tiene permiso.
+            // - $method: método HTTP permitido para acceder a la ruta.
+            //
+            // Por defecto, se utiliza el método GET
             $adminRoute = function(string $route, callable $callback, $method = 'get') {
                 Route::add($route, function() use ($callback) {
-                    if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'admin') {
-                        // Si un cliente intenta entrar, lo mandamos a la reserva rápida
-                        header('Location: /reservar');
-                        exit;
-                    }
+                if (!isset($_SESSION['usuario'])) {
+                    header('Location: /login');
+                    exit;
+                }
+                if ($_SESSION['usuario']['rol'] !== 'admin') {
+                    header('Location: /reservar');
+                    exit;
+                }
                     $callback();
                 }, $method);
             };
 
             // ---------------- RUTA DE INICIO ----------------
+            // Registramos la ruta principal de la aplicación: "/".
+            // Esta ruta se ejecuta cuando el usuario accede a la página inicial.
+            Route::add('/', function () use ($baseFolder) {
+            if (!isset($_SESSION['usuario'])) {
+                $loginUrl = ($baseFolder && $baseFolder !== '/')
+                    ? rtrim($baseFolder, '/') . '/login'
+                    : '/login';
+                header('Location: ' . $loginUrl);
+                exit;
+            }
+
+            $controlador = new InicioController();
+            $controlador->index();
+        }, 'get');
             Route::add('/', function () {
                 $controlador = new InicioController();
                 $controlador->index();
@@ -44,11 +75,13 @@ class FrontController {
                 $controlador->demo();
             }, 'get');
 
+            // Ruta para las instalaciones deportivas disponibles.
             Route::add('/pistas', function () {
                 $controlador = new PistaController();
                 $controlador->index();
             }, 'get');
 
+            // Ruta que permite acceder al historial de reservas del usuario.
             Route::add('/reservas', function () {
                 $controlador = new ReservaController();
                 $controlador->misReservas();
@@ -190,6 +223,14 @@ class FrontController {
         }
     }
 
+    // Declaramos un método privado y estático que recibe
+    // el error o excepción que se ha producido.
+    //
+    // Es privado porque solamente puede utilizarse desde esta clase.
+    // Es estático porque pertenece a la clase y no necesita
+    // una instancia de FrontController.
+    //
+    // @param Throwable $e Error o excepción capturada.
     private static function showThrowable(Throwable $e): void
     {
         $controlador = new ErroresController();

@@ -7,6 +7,14 @@ use Com\Daw2\Core\BaseController;
 use Com\Daw2\Models\PistaModel;
 
 class PistaController extends BaseController {
+
+    /**
+     * Método encargado de mostrar el listado de instalaciones deportivas.
+     *
+     * Recupera todas las pistas registradas en la base de datos
+     * y comprueba el estado de reserva de cada una de ellas.
+     * Finalmente, envía los datos a la vista para mostrarlos.
+     */
     public function index() {
         //Instanciamos el modelo para poder conectar con la base de datos
         $pistaModel = new PistaModel();

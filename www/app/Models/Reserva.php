@@ -9,14 +9,38 @@ use Exception;
 use Com\Daw2\Core\DBManager;
 
 class Reserva extends BaseDbModel{
+
+    // Declaramos una propiedad privada de tipo PDO
+    // para almacenar la conexión con la base de datos.
     private PDO $db;
 
+    /**
+     * Constructor de la clase.
+     *
+     * Se ejecuta automáticamente al crear una instancia de Reserva
+     * y obtiene la conexión con la base de datos.
+     */
     public function __construct() {
         $this->db = DBManager::getInstance()->getConnection();
     }
 
     /**
-     * Creamos una reserva garantizando la ausencia del solapamiento mediante Transacción PDO (Create)
+     * CREA UNA NUEVA RESERVA (CREATE).
+     *
+     * Inserta una nueva reserva en la base de datos utilizando
+     * una transacción PDO.
+     *
+     * Antes de realizar la inserción, comprueba si ya existe
+     * una reserva confirmada para la misma pista, horario y fecha.
+     *
+     * @param int $usuarioID Identificador del usuario que reserva.
+     * @param int $pistaID Identificador de la pista seleccionada.
+     * @param int $horarioID Identificador del horario seleccionado.
+     * @param string $fechaReserva Fecha de la reserva.
+     * @param float $precioTotal Precio total de la reserva.
+     *
+     * @return bool Devuelve true si la reserva se crea correctamente
+     *              o false si ya existe una reserva para ese horario.
      */
     public function crearReserva(int $usuarioID, int $pistaID, int $horarioID, string $fechaReserva, float $precioTotal) : bool {
         try{
@@ -66,7 +90,16 @@ class Reserva extends BaseDbModel{
     }
 
     /**
-     * Obtenemos todas las reservas con datos combinados (JOIN) para el panel de Administración (Read - ALL)
+     * OBTIENE TODAS LAS RESERVAS (READ - ALL).
+     *
+     * Recupera todas las reservas registradas y combina información
+     * de diferentes tablas mediante consultas JOIN.
+     *
+     * Está pensado para mostrar un listado general de reservas
+     * en el panel de administración.
+     *
+     * @return array Devuelve un array con todas las reservas
+     *               y los datos relacionados.
      */
     public function obtenerTodas() : array {
         $sql = "SELECT r.id, r.fecha_reserva, r.precio_total, r.estado
@@ -84,7 +117,14 @@ class Reserva extends BaseDbModel{
     }
 
     /**
-     * Obtenemos el historial de reservas de un cliente específico 
+     * OBTIENE LAS RESERVAS DE UN USUARIO CONCRETO (READ).
+     *
+     * Recupera el historial de reservas de un cliente utilizando
+     * su identificador y combina los datos de las tablas relacionadas.
+     *
+     * @param int $usuarioID Identificador del usuario.
+     *
+     * @return array Devuelve un array con las reservas del usuario.
      */
     public function obtenerPorUsuario(int $usuarioID) : array {
         $sql = "SELECT r.id, r.fecha_reserva, r.precio_total, r.estado
@@ -101,7 +141,14 @@ class Reserva extends BaseDbModel{
     }
 
     /**
-     * Cambiamos el estado de una reserva (Update)
+     * CAMBIA EL ESTADO DE UNA RESERVA (UPDATE).
+     *
+     * Actualiza el estado de una reserva concreta.
+     *
+     * @param int $reservaID Identificador de la reserva.
+     * @param string $nuevoEstado Nuevo estado que se desea establecer.
+     *
+     * @return bool Devuelve true si la consulta se ejecuta correctamente.
      */
     public function cambiarEstado(int $reservaID, string $nuevoEstado) : bool {
         $sql = "UPDATE reservas SET estado = :estado WHERE id = :id";
@@ -113,11 +160,17 @@ class Reserva extends BaseDbModel{
     }
 
     /**
-     * Cancelamos una reserva por el cliente o administrador (Delete / Logical Cancel)
+     * CANCELA UNA RESERVA (CANCELACIÓN LÓGICA).
+     *
+     * Cambia el estado de una reserva a 'cancelada'
+     * sin eliminar físicamente el registro de la base de datos.
+     *
+     * @param int $reservaID Identificador de la reserva que se cancela.
+     *
+     * @return bool Devuelve true si la operación se ejecuta correctamente.
      */
     public function cancelar(int $reservaID) : bool {
         return $this->cambiarEstado($reservaID, 'cancelada');
     }
 }
-
 ?>
